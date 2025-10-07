@@ -1,25 +1,56 @@
-import logo from './logo.svg';
-import './App.css';
+// src/App.jsx
+import React, { useEffect, useState } from 'react'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
+import ForgotPassword from './pages/ForgotPassword'
+import Home from './pages/Home'
 
-function App() {
+export default function App() {
+  const [route, setRoute] = useState('login') // 'login' | 'signup' | 'forgot' | 'home'
+  const [currentUser, setCurrentUser] = useState(null)
+
+  useEffect(() => {
+    const u = JSON.parse(localStorage.getItem('currentUser') || 'null')
+    if (u) {
+      setCurrentUser(u)
+      setRoute('home')
+    }
+  }, [])
+
+  function handleLogin(user) {
+    localStorage.setItem('currentUser', JSON.stringify(user))
+    setCurrentUser(user)
+    setRoute('home')
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('currentUser')
+    setCurrentUser(null)
+    setRoute('login')
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
-}
+    <div className="min-h-screen bg-gray-50">
+      <div className="container mx-auto p-4">
+        {route === 'login' && (
+          <Login
+            onRouteChange={setRoute}
+            onLogin={handleLogin}
+          />
+        )}
 
-export default App;
+        {route === 'signup' && (
+          <Signup onRouteChange={setRoute} />
+        )}
+
+        {route === 'forgot' && (
+          <ForgotPassword onRouteChange={setRoute} />
+        )}
+
+        {route === 'home' && currentUser && (
+          <Home user={currentUser} onLogout={handleLogout} />
+        )}
+      </div>
+    </div>
+  )
+}
